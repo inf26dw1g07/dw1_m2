@@ -1,0 +1,757 @@
+openapi: 3.0.0
+info:
+  title: Specialty Coffee Shops
+  version: 0.0.1
+  description: 'REST API for managing coffee shops, their customers and their reviews'
+  contact:
+    name: Teodora Vasilache - A051598
+    email: A051598@umaia.pt
+
+servers:
+  - url: http://localhost:8080
+    description: My localhost
+
+components:
+  schemas:
+    City:
+      title: City
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        country:
+          type: string
+      required:
+        - name
+        - country
+      additionalProperties: false
+
+    User:
+      title: User
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        email:
+          type: string
+        created_at:
+          type: string
+          format: date
+      required:
+        - username
+        - email
+        - created_at
+      additionalProperties: false
+
+    Cafe: 
+      title: Cafe
+      type: object 
+      properties: 
+        id:
+          type: integer
+          format: int64 
+        name:
+          type: string
+        address: 
+          type: string
+        laptop_friendly: 
+          type: boolean 
+        serves_food: 
+          type: boolean
+        city_id: 
+          type: integer 
+          format: int64 
+      required: 
+        - name
+        - address
+        - laptop_friendly 
+        - serves_food 
+        - city_id 
+      additionalProperties: false 
+
+    Review: 
+      title: Review 
+      type: object 
+      properties: 
+        id: 
+          type: integer 
+          format: int64
+        user_id:
+          type: integer 
+          format: int64 
+        cafe_id: 
+          type: integer 
+          format: int64 
+        rating: 
+          type: integer 
+          format: int64 
+        comment: 
+          type: string 
+          nullable: true 
+        review_date: 
+          type: string
+          format: date
+      required: 
+        - user_id
+        - cafe_id
+        - rating 
+        - review_date 
+      additionalProperties: false 
+
+  examples:
+    CityExample01:
+      value:
+        id: 1
+        name: Aveiro
+        country: Portugal
+    CityExample02:
+      value:
+        id: 2
+        name: Faro
+        country: Portugal
+
+    UserExample01:
+      value:
+        id: 1
+        username: ana_costa
+        email: ana.costa@example.com
+        created_at: '2026-05-01'
+    UserExample02:
+      value:
+        id: 2
+        username: bruno_reis
+        email: bruno.reis@example.com
+        created_at: '2026-05-02'
+
+    CafeExample01:
+      value:
+        id: 1
+        name: Delta Specialty Lab
+        address: Rua das Flores 45
+        laptop_friendly: true
+        serves_food: true
+        city_id: 1
+    CafeExample02:
+      value:
+        id: 2
+        name: Douro Brew Bar
+        address: Rua de Santa Catarina 110
+        laptop_friendly: false
+        serves_food: false
+        city_id: 2
+
+    ReviewExample01:
+      value:
+        id: 1
+        user_id: 1
+        cafe_id: 1
+        rating: 5
+        comment: Smooth espresso and very friendly staff.
+        review_date: '2026-05-10'
+    ReviewExample02:
+      value:
+        id: 2
+        user_id: 2
+        cafe_id: 1
+        rating: 4
+        comment: null
+        review_date: '2026-05-11'
+
+paths:
+  /cities:
+    get:
+      tags:
+        - CitiesController
+      operationId: retrieveCities
+      summary: Retrieve cities
+      responses:
+        '200':
+          description: Array of Cities model instances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/City'
+    post:
+      tags:
+        - CitiesController
+      operationId: createCity
+      summary: Create city
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/City'
+            examples:
+              CityExample:
+                $ref: '#/components/examples/CityExample01'
+      responses:
+        '200':
+          description: Create a City model instance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/City'
+  
+  /cities/{id}:
+    get:
+      tags:
+        - CitiesController
+      operationId: retrieveCity
+      summary: Retrieve city
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Retrieve City id 1
+            two:
+              value: 2
+              summary: Retrieve City id 2
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/City'
+        '400':
+          description: Bad request
+        '404':
+          description: id not found
+
+    put:
+      tags:
+        - CitiesController
+      operationId: updateCity
+      summary: Update city
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Update City id 1
+            two:
+              value: 2
+              summary: Update City id 2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/City'
+            examples:
+              CityExample:
+                $ref: '#/components/examples/CityExample02'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/City'
+        '400':
+          description: Bad request
+        '404':
+          description: id not found
+
+    delete:
+      tags:
+        - CitiesController
+      operationId: deleteCity
+      summary: Delete city
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Delete City id 1
+            two:
+              value: 2
+              summary: Delete City id 2
+      responses:
+        '204':
+          description: No Content
+        '404':
+          description: id not found
+  
+  /cafes:
+    get:
+      tags:
+        - CafesController
+      operationId: retrieveCafes
+      summary: Retrieve cafes
+      parameters: 
+        - name: city_id
+          in: query 
+          required: false 
+          schema: 
+            type: integer 
+            format: int64 
+        - name: laptop_friendly
+          in: query 
+          required: false 
+          schema: 
+            type: boolean 
+        - name: serves_food
+          in: query 
+          required: false 
+          schema: 
+            type: boolean 
+        - name: user_id
+          in: query 
+          required: false 
+          schema: 
+            type: integer 
+            format: int64 
+      responses:
+        '200':
+          description: Array of Cafes model instances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cafe'
+    post:
+      tags:
+        - CafesController
+      operationId: createCafe
+      summary: Create cafe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cafe'
+            examples:
+              CafeExample:
+                $ref: '#/components/examples/CafeExample01'
+      responses:
+        '200':
+          description: Create a Cafe model instance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cafe'
+  
+  /cafes/{id}:
+    get:
+      tags:
+        - CafesController
+      operationId: retrieveCafe
+      summary: Retrieve cafe
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Retrieve Cafe id 1
+            two:
+              value: 2
+              summary: Retrieve Cafe id 2
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cafe'
+        '400':
+          description: Bad request
+        '404':
+          description: id not found
+
+    put:
+      tags:
+        - CafesController
+      operationId: updateCafe
+      summary: Update cafe
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Update Cafe id 1
+            two:
+              value: 2
+              summary: Update Cafe id 2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cafe'
+            examples:
+              CafeExample:
+                $ref: '#/components/examples/CafeExample02'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cafe'
+        '400':
+          description: Bad request
+        '404':
+          description: id not found
+
+    delete:
+      tags:
+        - CafesController
+      operationId: deleteCafe
+      summary: Delete cafe
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Delete Cafe id 1
+            two:
+              value: 2
+              summary: Delete Cafe id 2
+      responses:
+        '204':
+          description: No Content
+        '404':
+          description: id not found
+
+  /users:
+    get:
+      tags:
+        - UsersController
+      operationId: retrieveUsers
+      summary: Retrieve users
+      parameters: 
+        - name: cafe_id
+          in: query 
+          required: false 
+          schema: 
+            type: integer
+            format: int64 
+      responses:
+        '200':
+          description: Array of Users model instances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+    post:
+      tags:
+        - UsersController
+      operationId: createUser
+      summary: Create user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+            examples:
+              UserExample:
+                $ref: '#/components/examples/UserExample01'
+      responses:
+        '200':
+          description: Create a User model instance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+  
+  /users/{id}:
+    get:
+      tags:
+        - UsersController
+      operationId: retrieveUser
+      summary: Retrieve user
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Retrieve User id 1
+            two:
+              value: 2
+              summary: Retrieve User id 2
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Bad request
+        '404':
+          description: id not found
+
+    put:
+      tags:
+        - UsersController
+      operationId: updateUser
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Update User id 1
+            two:
+              value: 2
+              summary: Update User id 2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+            examples:
+              UserExample:
+                $ref: '#/components/examples/UserExample02'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Bad request
+        '404':
+          description: id not found
+
+    delete:
+      tags:
+        - UsersController
+      operationId: deleteUser
+      summary: Delete user
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Delete User id 1
+            two:
+              value: 2
+              summary: Delete User id 2
+      responses:
+        '204':
+          description: No Content
+        '404':
+          description: id not found
+
+  /reviews:
+    get:
+      tags:
+        - ReviewsController
+      operationId: retrieveReviews
+      summary: Retrieve reviews
+      parameters: 
+        - name: rating
+          in: query 
+          required: false
+          schema: 
+            type: integer
+            format: int64 
+        - name: cafe_id
+          in: query 
+          required: false 
+          schema: 
+            type: integer 
+            format: int64 
+      responses:
+        '200':
+          description: Array of Reviews model instances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Review'
+    post:
+      tags:
+        - ReviewsController
+      operationId: createReview
+      summary: Create review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+            examples: 
+              ReviewExample:
+                $ref: '#/components/examples/ReviewExample01'
+
+      responses:
+        '200':
+          description: Create a Review model instance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+  
+  /reviews/{id}:
+    get:
+      tags:
+        - ReviewsController
+      operationId: retrieveReview
+      summary: Retrieve review
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Retrieve Review id 1
+            two:
+              value: 2
+              summary: Retrieve Review id 2
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '400':
+          description: Bad request
+        '404':
+          description: id not found
+
+    put:
+      tags:
+        - ReviewsController
+      operationId: updateReview
+      summary: Update review
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Update Review id 1
+            two:
+              value: 2
+              summary: Update Review id 2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+            examples:
+              ReviewExample:
+                $ref: '#/components/examples/ReviewExample02'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '400':
+          description: Bad request
+        '404':
+          description: id not found
+
+    delete:
+      tags:
+        - ReviewsController
+      operationId: deleteReview
+      summary: Delete review
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          required: true
+          examples:
+            one:
+              value: 1
+              summary: Delete Review id 1
+            two:
+              value: 2
+              summary: Delete Review id 2
+      responses:
+        '204':
+          description: No Content
+        '404':
+          description: id not found

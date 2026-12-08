@@ -1,0 +1,29 @@
+services: 
+  app: 
+    build: ./express-server
+    image: inf26dw1g07/nodejs
+    ports: 
+      - 8080:8080
+    restart: on-failure 
+    depends_on: 
+      mysql: 
+        condition: service_healthy
+
+  mysql:
+    build: ./db
+    image: inf26dw1g07/mysql
+    ports: 
+      - 3306:3306
+    volumes: 
+      - coffee-shops-mysql-data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: 12345678
+      MYSQL_DATABASE: coffee_shops_db
+    healthcheck: 
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes: 
+  coffee-shops-mysql-data: 
